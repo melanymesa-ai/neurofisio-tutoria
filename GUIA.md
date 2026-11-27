@@ -11,7 +11,7 @@ Tiempo aproximado: **30–40 minutos**, una sola vez. Mejor desde un ordenador; 
 
 Piensa en la pantalla como la puerta de un archivo y en Supabase como el archivo con cerradura: cada uno entra con su correo y su contraseña, y el archivo solo le enseña lo que le corresponde.
 
-Haremos las cosas en este orden: **1) GitHub → 2) Supabase → 3) conectar y publicar → 4) primeras cuentas.**
+Orden: **1) GitHub (hecho) → 2) Supabase → 3) publicar y conectar → 4) primeras cuentas.**
 
 > Los nombres de botones de GitHub y Supabase están en inglés y pueden cambiar ligeramente con el tiempo. Si algo no coincide, busca el más parecido o pregúntame.
 
@@ -68,38 +68,33 @@ Guárdalas en una nota. Ambas son públicas por diseño: la seguridad la ponen l
 
 ## Parte 3 · Publicar la pantalla (GitHub Pages)
 
-### 3.1 Crea el repositorio
-1. En GitHub, arriba a la derecha: **+ › New repository**.
-2. Repository name: **registro-residentes**. Marca **Public** (obligatorio para Pages gratis; aquí no hay datos).
-3. **Create repository**.
+Los archivos ya están subidos en **github.com/melanymesa-ai/neurofisio-tutoria**. Quedan dos pasos.
 
-> Atajo: si prefieres, dime el nombre del repositorio y subo yo los archivos. Entonces sáltate el 3.2.
+### 3.1 Enciende GitHub Pages
+1. En el repositorio: **Settings › Pages**.
+2. Source: **Deploy from a branch**. Branch: **main**, carpeta **/(root)** › **Save**.
+3. Espera 1–2 minutos y recarga. Aparecerá: *Your site is live at* **https://melanymesa-ai.github.io/neurofisio-tutoria/**
 
-### 3.2 Sube los archivos
-1. En la página del repositorio, pulsa **uploading an existing file**.
-2. Arrastra: `index.html`, `styles.css`, `app.js`, `config.js` (y, como copia, `README.md`, `GUIA.md` y la carpeta `supabase`).
-3. **Commit changes** (significa «guardar»).
+Mientras no hagas el paso 3.2, la app se abre en **modo demo** (datos inventados).
 
-### 3.3 Conecta la pantalla con Supabase
+### 3.2 Conecta la pantalla con Supabase
+La forma más fácil: pásame en el chat la **Project URL** y la **Publishable key** del paso 2.4 (las dos son públicas) y lo conecto yo.
+
+Si prefieres hacerlo tú:
 1. Abre **config.js** en GitHub y pulsa el **lápiz ✏️**.
-2. Pega tus dos valores del paso 2.4 entre las comillas:
+2. Pega tus dos valores entre las comillas:
    ```js
    SUPABASE_URL: 'https://abcdefghijkl.supabase.co',
    SUPABASE_KEY: 'sb_publishable_xxxxxxxxxxxx'
    ```
-3. **Commit changes**.
-
-### 3.4 Enciende GitHub Pages
-1. En el repositorio: **Settings › Pages**.
-2. Source: **Deploy from a branch**. Branch: **main**, carpeta **/(root)** › **Save**.
-3. Espera 1–2 minutos y recarga. Aparecerá: *Your site is live at* `https://tunombre.github.io/registro-residentes/`.
+3. **Commit changes**. En uno o dos minutos la app estará conectada.
 
 ---
 
 ## Parte 4 · Primeras cuentas
 
 ### 4.1 Tu cuenta de tutora (hazlo enseguida)
-1. Abre tu dirección de la app.
+1. Abre **https://melanymesa-ai.github.io/neurofisio-tutoria/**
 2. Elige **Primera vez**, escribe **tu correo** y una contraseña (mínimo 8 caracteres) › **Crear cuenta**.
 3. **La primera cuenta que se crea es la de la tutora.** Por eso conviene hacerlo nada más publicar.
 
