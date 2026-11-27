@@ -87,6 +87,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .btn.peligro { background: none; color: var(--peligro); border-color: transparent; }
 .btn.ancho { width: 100%; }
 
+/* Grupos de campos */
+.grupo-campo { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.etq { font-size: .85rem; font-weight: 600; color: var(--texto-2); }
+.panel { display: grid; gap: 20px; }
+label.check { display: flex; align-items: center; gap: 10px; font-weight: 500; color: var(--texto); }
+label.check input { width: 20px; min-height: 20px; accent-color: var(--acento); }
+.acciones { display: flex; gap: 10px; flex-wrap: wrap; }
+td.apagado { color: var(--texto-3); }
+
 /* Control segmentado */
 .segmentos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--superficie-2); border-radius: 11px; padding: 3px; gap: 3px; }
 .segmentos input { position: absolute; opacity: 0; pointer-events: none; }
