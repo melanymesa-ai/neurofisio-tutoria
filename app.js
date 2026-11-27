@@ -134,6 +134,8 @@
   }
   function cargando(txt) { $app.innerHTML = '<p class="cargando">' + esc(txt || 'Cargando…') + '</p>'; }
   function residentes() { return estado.datos.personas.filter(function (p) { return p.rol === 'residente'; }); }
+  function esPrueba(id) { var p = residentePorId(id); return !!(p && p.prueba); }
+  function registrosOficiales() { return estado.datos.registros.filter(function (r) { return !esPrueba(r.residente_id); }); }
   function residentePorId(id) { return estado.datos.personas.filter(function (r) { return r.id === id; })[0]; }
   function catalogoActivo() { return estado.datos.catalogo.filter(function (c) { return c.activo; }); }
   function cifra(valor, etiqueta, detalle) {
@@ -232,6 +234,7 @@
     $app.innerHTML =
       bloqueDemo() +
       '<div class="cabecera"><div><h1>Hola, ' + esc(r.alias) + '</h1><p class="sub">' + nivelTxt(nivel) + ' · curso ' + nombreCurso(curso) + '</p></div></div>' +
+      (r.prueba ? '<p class="demo"><b>Cuenta de prueba.</b> Lo que registres aquí no cuenta en las estadísticas.</p>' : '') +
       (r.activo ? formularioRegistro(nivel) : '<p class="demo">Tu acceso para registrar está desactivado. Puedes consultar tu actividad. Si es un error, habla con tu tutora.</p>') +
       '<section class="tarjeta"><h2>Tu actividad</h2><div class="cifras">' +
         cifra(cs.total, 'Esta semana', detalleRI(cs)) + cifra(cm.total, 'Este mes', detalleRI(cm)) + cifra(cc.total, 'Este curso', detalleRI(cc)) +
@@ -317,7 +320,7 @@
       var res = conResidente ? residentePorId(r.residente_id) : null;
       return '<li><div><div class="t">' + (r.cantidad > 1 ? r.cantidad + ' × ' : '') + esc(r.prueba) + '</div>' +
         '<div class="m">' + fechaLarga(r.fecha) + ' · ' + esc(r.area) + ' · ' + PART[r.participacion] +
-        (res ? ' · <b>' + esc(res.alias) + '</b> (R' + r.nivel + ')' : '') +
+        (res ? ' · <b>' + esc(res.alias) + '</b> (R' + r.nivel + ')' + (res.prueba ? ' <span class="etiqueta gris">Prueba</span>' : '') : '') +
         (r.nota ? ' · <i>' + esc(r.nota) + '</i>' : '') + '</div></div>' +
         '<button class="btn peligro peq" data-borrar="' + esc(r.id) + '" aria-label="Borrar registro">Borrar</button></li>';
     }).join('') + '</ul>';
@@ -356,14 +359,15 @@
 
   function cursosDisponibles() {
     var set = {}; set[cursoDe(hoyTxt())] = 1;
-    estado.datos.registros.forEach(function (r) { set[cursoDe(r.fecha)] = 1; });
+    registrosOficiales().forEach(function (r) { set[cursoDe(r.fecha)] = 1; });
     return Object.keys(set).map(Number).sort(function (a, b) { return b - a; });
   }
 
   function residentesDelCurso(curso) {
     var ids = {};
-    deCurso(estado.datos.registros, curso).forEach(function (r) { ids[r.residente_id] = 1; });
+    deCurso(registrosOficiales(), curso).forEach(function (r) { ids[r.residente_id] = 1; });
     return residentes().filter(function (r) {
+      if (r.prueba) return false;
       var n = nivelEnCurso(r, curso);
       return (n >= 1 && n <= 4) || ids[r.id];
     }).sort(function (a, b) { return b.anio_inicio - a.anio_inicio || a.alias.localeCompare(b.alias, 'es'); });
@@ -376,7 +380,7 @@
     var resCurso = residentesDelCurso(f.curso);
     if (f.residente !== 'todos' && !resCurso.some(function (r) { return r.id === f.residente; })) f.residente = 'todos';
 
-    var regsCurso = deCurso(estado.datos.registros, f.curso);
+    var regsCurso = deCurso(registrosOficiales(), f.curso);
     var regsSel = f.residente === 'todos' ? regsCurso : regsCurso.filter(function (r) { return r.residente_id === f.residente; });
     var esActual = f.curso === cursoDe(hoyTxt());
     var sem = rangoSemana(), mes = rangoMes();
@@ -405,6 +409,7 @@
         (esActual ? '<th class="n">Semana</th><th class="n">Mes</th>' : '') +
         '<th class="n">Curso</th><th class="n ocultar-movil">Realiz.</th><th class="n ocultar-movil">Inform.</th></tr></thead><tbody>' + filas + '</tbody></table></div>'
         : '<p class="vacio">No hay residentes en este curso. Añádelos en la pestaña Residentes.</p>') +
+      (residentes().some(function (r) { return r.prueba; }) ? '<p class="mini">Las cuentas de prueba no se incluyen en el resumen ni en el CSV.</p>' : '') +
       '</section>' +
 
       '<section class="tarjeta"><div class="cabecera"><div><h2>Evolución</h2><p class="sub">' + titSel + ' · ' + cSel.total + ' pruebas en el curso</p></div>' +
@@ -518,7 +523,7 @@
       (lista.length ? '<div class="tabla-env"><table><thead><tr><th>Alias</th><th class="ocultar-movil">Correo</th><th>Ahora</th><th>Cuenta</th><th></th></tr></thead><tbody>' +
         lista.map(function (r) {
           var n = nivelEnCurso(r, curso);
-          return '<tr><td><b>' + esc(r.alias) + '</b>' + (r.activo ? '' : '<br><span class="mini">Sin permiso para registrar</span>') + '</td>' +
+          return '<tr><td><b>' + esc(r.alias) + '</b>' + (r.prueba ? ' <span class="etiqueta gris">Prueba</span>' : '') + (r.activo ? '' : '<br><span class="mini">Sin permiso para registrar</span>') + '</td>' +
             '<td class="ocultar-movil">' + esc(r.email) + '</td>' +
             '<td><span class="etiqueta' + (n >= 1 && n <= 4 ? '' : ' gris') + '">' + nivelTxt(n) + '</span></td>' +
             '<td>' + (r.tiene_cuenta ? '<span class="mini">Creada</span>' : '<span class="etiqueta gris">Pendiente</span>') + '</td>' +
@@ -534,6 +539,7 @@
           '<label>Empezó la residencia en<select name="anio_inicio">' + opcionesAnio(curso) + '</select><span class="ayuda">Curso en el que fue R1</span></label>' +
         '</div>' +
         '<label class="check"><input type="checkbox" name="activo" checked> Puede registrar actividad</label>' +
+        '<label class="check"><input type="checkbox" name="prueba"> Cuenta de prueba <span class="ayuda">(no cuenta en las estadísticas)</span></label>' +
         '<div class="acciones"><button class="btn" type="submit">Guardar residente</button><button class="btn sec" type="button" id="f-res-cancelar" hidden>Cancelar</button></div>' +
       '</form>' +
       '<section class="tarjeta"><h2>Si alguien olvida su contraseña</h2><p class="sub">' +
@@ -551,7 +557,7 @@
     panel.querySelectorAll('[data-editar]').forEach(function (b) {
       b.onclick = function () {
         var r = residentePorId(b.dataset.editar);
-        f.id.value = r.id; f.alias.value = r.alias; f.email.value = r.email; f.anio_inicio.innerHTML = opcionesAnio(r.anio_inicio); f.activo.checked = r.activo;
+        f.id.value = r.id; f.alias.value = r.alias; f.email.value = r.email; f.anio_inicio.innerHTML = opcionesAnio(r.anio_inicio); f.activo.checked = r.activo; f.prueba.checked = !!r.prueba;
         document.getElementById('f-res-tit').textContent = 'Editar ' + r.alias;
         document.getElementById('f-res-cancelar').hidden = false;
         f.scrollIntoView({ behavior: 'smooth', block: 'start' }); f.alias.focus();
@@ -559,7 +565,7 @@
     });
     f.onsubmit = function (ev) {
       ev.preventDefault();
-      var d = { id: f.id.value || null, alias: f.alias.value.trim(), email: f.email.value.trim().toLowerCase(), anio_inicio: Number(f.anio_inicio.value), activo: f.activo.checked };
+      var d = { id: f.id.value || null, alias: f.alias.value.trim(), email: f.email.value.trim().toLowerCase(), anio_inicio: Number(f.anio_inicio.value), activo: f.activo.checked, prueba: f.prueba.checked };
       if (!d.alias) return avisar('Pon un alias.', true);
       if (!/^\S+@\S+\.\S+$/.test(d.email)) return avisar('Escribe un correo válido.', true);
       var boton = f.querySelector('button[type=submit]'); ocupado(boton, 'Guardando…');
@@ -640,6 +646,7 @@
     if (/Signups not allowed|signup.*disabled/i.test(msg)) return 'La creación de cuentas está desactivada en Supabase.';
     if (/rate limit|too many/i.test(msg)) return 'Demasiados intentos. Espera unos minutos.';
     if (/JWT|session.*(missing|expired)|refresh token/i.test(msg)) return 'Tu sesión ha caducado. Vuelve a entrar.';
+    if (code === 'PGRST204' || /column.*prueba|prueba.*column/i.test(msg)) return 'Falta actualizar la base de datos a la V0.03: ejecuta supabase/v0.03.sql en Supabase.';
     if (code === '23505') return /email/.test(msg) ? 'Ya existe un residente con ese correo.' : /alias/.test(msg) ? 'Ya existe alguien con ese alias.' : 'Ese elemento ya existe.';
     if (code === '23503') return 'No se puede borrar porque tiene registros asociados.';
     if (code === '42501' || /row-level security|permission denied/i.test(msg)) return 'No tienes permiso para hacer esto.';
@@ -682,7 +689,7 @@
       cargar: function () {
         return envolver(sb.auth.getUser().then(ok).then(function (u) {
           return Promise.all([
-            sb.from('personas').select('id,email,alias,rol,anio_inicio,activo,user_id').then(ok),
+            sb.from('personas').select('*').then(ok),
             sb.from('catalogo').select('id,nivel,area,prueba,activo').order('nivel').order('area').order('prueba').then(ok),
             todosLosRegistros()
           ]).then(function (r) {
@@ -702,9 +709,9 @@
         }));
       },
       guardarPersona: function (d) {
-        var campos = { alias: d.alias, email: d.email, anio_inicio: d.anio_inicio, activo: d.activo };
+        var campos = { alias: d.alias, email: d.email, anio_inicio: d.anio_inicio, activo: d.activo, prueba: d.prueba };
         var q = d.id ? sb.from('personas').update(campos).eq('id', d.id) : sb.from('personas').insert(campos);
-        return envolver(q.select('id,email,alias,rol,anio_inicio,activo,user_id').single().then(ok).then(function (p) { p.tiene_cuenta = !!p.user_id; return p; }));
+        return envolver(q.select('*').single().then(ok).then(function (p) { p.tiene_cuenta = !!p.user_id; return p; }));
       },
       guardarPrueba: function (d) {
         var q = d.id ? sb.from('catalogo').update({ activo: d.activo }).eq('id', d.id)
@@ -717,7 +724,7 @@
   /* =================== Modo demo (sin servidor) =================== */
 
   function DemoBackend() {
-    var CLAVE = 'rr-demo-v2', CLAVE_SES = 'rr-demo-sesion';
+    var CLAVE = 'rr-demo-v3', CLAVE_SES = 'rr-demo-sesion';
     var CAT = [
       [1, 'Neurología', 'Consulta externa'], [1, 'Neurología', 'Paciente de planta'], [1, 'Neurología', 'Interconsulta'], [1, 'Neurología', 'Guardia'],
       [1, 'Psicología', 'Entrevista / valoración'], [1, 'Psicología', 'Test neuropsicológico'],
@@ -726,7 +733,7 @@
       [2, 'EEG adulto', 'EEG basal de vigilia'], [2, 'EEG adulto', 'EEG con privación de sueño'], [2, 'EEG adulto', 'Vídeo-EEG prolongado'], [2, 'EEG adulto', 'EEG portátil / UCI'], [2, 'EEG adulto', 'Polisomnografía'],
       [2, 'EEG infantil', 'EEG neonatal'], [2, 'EEG infantil', 'EEG pediátrico de vigilia'], [2, 'EEG infantil', 'EEG pediátrico de sueño'], [2, 'EEG infantil', 'Vídeo-EEG pediátrico'],
       [3, 'Electroneurografía', 'Conducción nerviosa motora'], [3, 'Electroneurografía', 'Conducción nerviosa sensitiva'], [3, 'Electroneurografía', 'Reflejos (H, F, parpadeo)'],
-      [3, 'Electromiografía', 'EMG con aguja'], [3, 'Electromiografía', 'Estimulación repetitiva'], [3, 'Electromiografía', 'EMG de fibra única'],
+      [3, 'Electromiografía', 'EMG con aguja'], [3, 'Estudio de placa', 'Estimulación repetitiva'], [3, 'Estudio de placa', 'EMG de fibra única'],
       [4, 'Potenciales evocados', 'PEV (visuales)'], [4, 'Potenciales evocados', 'PEATC (auditivos de tronco)'], [4, 'Potenciales evocados', 'PESS (somatosensoriales)'], [4, 'Potenciales evocados', 'PEM (motores)'],
       [4, 'Monitorización intraoperatoria', 'Cirugía de columna'], [4, 'Monitorización intraoperatoria', 'Cirugía de fosa posterior'], [4, 'Monitorización intraoperatoria', 'Cirugía supratentorial / mapeo'],
       [4, 'Monitorización intraoperatoria', 'Cirugía vascular'], [4, 'Monitorización intraoperatoria', 'Otra cirugía']
@@ -806,8 +813,8 @@
         if (db.personas.some(function (p) { return p.id !== d.id && p.email === d.email; })) return fallo('Ya existe un residente con ese correo.');
         if (db.personas.some(function (p) { return p.id !== d.id && p.alias.toLowerCase() === d.alias.toLowerCase(); })) return fallo('Ya existe alguien con ese alias.');
         var p = db.personas.filter(function (x) { return x.id === d.id; })[0];
-        if (p) { p.alias = d.alias; p.email = d.email; p.anio_inicio = d.anio_inicio; p.activo = d.activo; }
-        else { p = { id: 'p' + Date.now(), email: d.email, alias: d.alias, rol: 'residente', anio_inicio: d.anio_inicio, activo: d.activo, tiene_cuenta: false }; db.personas.push(p); }
+        if (p) { p.alias = d.alias; p.email = d.email; p.anio_inicio = d.anio_inicio; p.activo = d.activo; p.prueba = d.prueba; }
+        else { p = { id: 'p' + Date.now(), email: d.email, alias: d.alias, rol: 'residente', anio_inicio: d.anio_inicio, activo: d.activo, prueba: d.prueba, tiene_cuenta: false }; db.personas.push(p); }
         escribir(db); return Promise.resolve(copia(p));
       },
       guardarPrueba: function (d) {

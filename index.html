@@ -12,7 +12,7 @@
     try { var t = localStorage.getItem('rr-tema'); if (t === 'claro' || t === 'oscuro') document.documentElement.dataset.theme = t === 'claro' ? 'light' : 'dark'; } catch (e) {}
   </script>
   <!-- Al publicar una versión nueva, cambia también el ?v= para que los navegadores no usen la copia antigua. -->
-  <link rel="stylesheet" href="styles.css?v=0.02">
+  <link rel="stylesheet" href="styles.css?v=0.03">
 </head>
 <body>
   <header class="barra">
@@ -20,7 +20,7 @@
       <div class="marca">
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M4 17h6l3-8 4 15 3-9 2 2h6"/></svg>
         <span class="marca-txt">Registro de residentes</span>
-        <span class="version" id="version" title="Versión de la aplicación">V0.02</span>
+        <span class="version" id="version" title="Versión de la aplicación">V0.03</span>
       </div>
       <div class="barra-der">
         <div id="usuario" class="usuario"></div>
@@ -30,8 +30,8 @@
   </header>
   <main id="app" class="contenido" aria-live="polite"></main>
   <div id="aviso" class="aviso" role="status" hidden></div>
-  <script src="config.js?v=0.02"></script>
+  <script src="config.js?v=0.03"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9/dist/umd/supabase.js" crossorigin="anonymous"></script>
-  <script src="app.js?v=0.02"></script>
+  <script src="app.js?v=0.03"></script>
 </body>
 </html>

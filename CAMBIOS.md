@@ -2,6 +2,11 @@
 
 La versión actual aparece arriba, junto al nombre de la app.
 
+## V0.03
+- Casilla «Cuenta de prueba» al dar de alta o editar un residente: sus registros no cuentan en el resumen, el gráfico ni el CSV. Se marca con la etiqueta «Prueba» en Residentes y Registros.
+- «EMG de fibra única» y «Estimulación repetitiva» se agrupan como «Estudio de placa», también en los registros anteriores.
+- Requiere ejecutar `supabase/v0.03.sql` en Supabase una vez.
+
 ## V0.02
 - Botón de tema en la barra superior: automático (sigue el ajuste del dispositivo), claro u oscuro. Se recuerda en cada dispositivo.
 - La versión de la app se muestra en la parte superior.

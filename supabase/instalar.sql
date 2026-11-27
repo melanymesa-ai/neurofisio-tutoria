@@ -14,11 +14,13 @@ create table if not exists public.personas (
   rol         text not null default 'residente' check (rol in ('tutora', 'residente')),
   anio_inicio int  check (anio_inicio between 2000 and 2100),   -- curso en que fue R1 (2025 = curso 2025-26)
   activo      boolean not null default true,                     -- false = no puede registrar
+  prueba      boolean not null default false,                    -- true = cuenta de prueba, fuera de las estadísticas
   user_id     uuid unique references auth.users (id) on delete set null,
   creado      timestamptz not null default now(),
   check (rol = 'tutora' or anio_inicio is not null)
 );
 create unique index if not exists personas_alias_unico on public.personas (lower(alias));
+alter table public.personas add column if not exists prueba boolean not null default false;  -- V0.03
 
 -- Catálogo de pruebas por año de residencia.
 create table if not exists public.catalogo (
@@ -127,7 +129,7 @@ create trigger al_crear_cuenta after insert on auth.users
 
 revoke all on public.personas, public.catalogo, public.registros from anon, authenticated;
 grant select on public.personas, public.catalogo, public.registros to authenticated;
-grant insert (email, alias, anio_inicio, activo), update (email, alias, anio_inicio, activo), delete
+grant insert (email, alias, anio_inicio, activo, prueba), update (email, alias, anio_inicio, activo, prueba), delete
   on public.personas to authenticated;
 grant insert (nivel, area, prueba, activo), update (nivel, area, prueba, activo) on public.catalogo to authenticated;
 grant insert (residente_id, fecha, area, prueba, participacion, cantidad, nota), delete
@@ -201,8 +203,8 @@ insert into public.catalogo (nivel, area, prueba) values
   (3, 'Electroneurografía', 'Conducción nerviosa sensitiva'),
   (3, 'Electroneurografía', 'Reflejos (H, F, parpadeo)'),
   (3, 'Electromiografía', 'EMG con aguja'),
-  (3, 'Electromiografía', 'Estimulación repetitiva'),
-  (3, 'Electromiografía', 'EMG de fibra única'),
+  (3, 'Estudio de placa', 'Estimulación repetitiva'),
+  (3, 'Estudio de placa', 'EMG de fibra única'),
   (4, 'Potenciales evocados', 'PEV (visuales)'),
   (4, 'Potenciales evocados', 'PEATC (auditivos de tronco)'),
   (4, 'Potenciales evocados', 'PESS (somatosensoriales)'),
