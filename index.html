@@ -3,27 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f6f8">
   <meta name="robots" content="noindex">
   <title>Registro de residentes</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6e8a'/%3E%3Cpath d='M4 17h6l3-8 4 15 3-9 2 2h6' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Aplica el tema guardado antes de pintar la página (evita un destello claro).
+    try { var t = localStorage.getItem('rr-tema'); if (t === 'claro' || t === 'oscuro') document.documentElement.dataset.theme = t === 'claro' ? 'light' : 'dark'; } catch (e) {}
+  </script>
+  <!-- Al publicar una versión nueva, cambia también el ?v= para que los navegadores no usen la copia antigua. -->
+  <link rel="stylesheet" href="styles.css?v=0.02">
 </head>
 <body>
   <header class="barra">
     <div class="barra-in">
       <div class="marca">
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M4 17h6l3-8 4 15 3-9 2 2h6"/></svg>
-        <span>Registro de residentes</span>
+        <span class="marca-txt">Registro de residentes</span>
+        <span class="version" id="version" title="Versión de la aplicación">V0.02</span>
       </div>
-      <div id="usuario" class="usuario"></div>
+      <div class="barra-der">
+        <div id="usuario" class="usuario"></div>
+        <button class="btn-tema" id="tema" type="button"></button>
+      </div>
     </div>
   </header>
   <main id="app" class="contenido" aria-live="polite"></main>
   <div id="aviso" class="aviso" role="status" hidden></div>
-  <script src="config.js"></script>
+  <script src="config.js?v=0.02"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9/dist/umd/supabase.js" crossorigin="anonymous"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=0.02"></script>
 </body>
 </html>
